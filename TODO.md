@@ -10,8 +10,10 @@ The skill does not monitor releases or modify itself when a user loads it.
 - [x] Verify stable native `bun fmt` and refresh capability guidance. Verified
       2026-10-23 with the official Bun 1.4.4 macOS ARM64 binary: read-only failure,
       formatting, idempotent success, and `--no-script` bypass of a `fmt` script.
-- [ ] Verify a stable release with native `bun lint`; it is absent in the official
-      Bun 1.4.4 binary. Keep lint capability checks separate from formatter support.
+- [x] Verify stable native `bun lint` and refresh migration guidance. Verified
+      with Bun 1.5.0 on Linux x64: clean/error exit codes, warning-only success
+      and failure with `--max-warnings=0`, path exclusions, read-only behavior,
+      and `--no-script` bypass of a `lint` script.
 - [x] Run initial paired, fresh-session trials with and without the skill. Stopped
       at the user's request after 14 attempts (7 pairs) on 2026-10-23. Reviewed
       outcomes were 6/7 per arm; no demonstrated correctness advantage. Results

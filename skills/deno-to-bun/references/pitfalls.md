@@ -10,8 +10,8 @@
 - Stable Bun 1.4.4 ships native `bun fmt`, including `--no-script` and `--check`.
   Verified against the official macOS ARM64 binary on 2026-10-23: a read-only check
   exits 1 for unformatted code, formatting then checking exits 0, and `--no-script`
-  bypasses a project's `fmt` script. Native `bun lint` is absent in that release;
-  do not require canary merely to replace a working lint gate.
+  bypasses a project's `fmt` script. Native `bun lint` starts at stable Bun
+  1.5.0, so do not infer lint availability from formatter support.
 - Preserve compiler strictness and environments. Bun CLI checking need not install
   a separate TypeScript compiler; runtime declarations may need `@types/bun` and
   explicit `types`. Declaration emission and editor language services are separate.
@@ -81,8 +81,18 @@
   style options does not make different formatter algorithms identical.
 - Once approved, run the new formatter automatically, require an idempotent check,
   and replace the old gate. Hash protected files to prove they were untouched.
-- Translate suppression directives and decide warning thresholds; a successful
-  lint exit with warnings is not necessarily equivalent to the old gate.
+- For native lint on stable Bun 1.5.0 or newer, use `bun lint --no-script`
+  with the migrated source paths and exclusions. It is read-only unless a fix
+  option is used. Point any retained lint script at `bun lint --no-script` to
+  avoid invoking itself.
+- Bun does not translate Deno's lint config or `deno-lint-ignore` comments.
+  Map rule IDs, includes/excludes, and suppressions deliberately. Bun can read
+  ESLint and oxlint configs or use `[lint]` in `bunfig.toml`; compare actual
+  diagnostics rather than assuming identical defaults. Disclose any rule
+  coverage you cannot preserve.
+- Warnings alone exit successfully by default. If the old gate failed on
+  warnings, use `--max-warnings=0` or set the relevant rules to error. Test a
+  clean file, a violation that must fail, and a violation on an excluded path.
 - Preserve pinned CI dependencies, build output filenames/formats, assets, service
   workers, production-branch restrictions, and rollback paths. Hosted Deno services
   are separate migrations; do not silently replace them with Bun processes.
@@ -91,3 +101,5 @@ Official references: https://bun.com/docs, https://docs.deno.com/runtime/, and
 https://jsr.io/docs/using-packages. Consult only relevant sections when needed.
 Stable formatter release: https://bun.com/blog/bun-v1.4.4; configuration and CLI:
 https://bun.com/docs/format.
+Stable linter release: https://bun.com/blog/release-notes/bun-v1.5.0;
+configuration and CLI: https://bun.com/docs/lint.
