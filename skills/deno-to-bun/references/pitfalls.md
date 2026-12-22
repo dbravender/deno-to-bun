@@ -4,6 +4,12 @@
 
 - Inspect actual CLI help and distinguish stable, canary, live docs, and merged
   source. Verify capabilities rather than inferring them from a version number.
+- Check pin agreement against the executable actually used: an exact
+  `packageManager` version, an `engines.bun` range, CI setup versions, container
+  tags/digests, installer URLs/checksums, and revision guards must be compatible.
+  Regenerate checksums from the selected official artifacts, including each
+  supported architecture. Runtime declaration package versions are dependencies,
+  not runtime pins; do not force them to match numerically without need.
 - Native-looking package scripts (`check`, `fmt`, `lint`) can shadow Bun commands.
   Prefer unambiguous script names such as `typecheck`, `format:check`, and
   `lint:check`. Never hide a retained Deno command behind a native-looking alias.
@@ -11,7 +17,8 @@
   Verified against the official macOS ARM64 binary on 2026-10-23: a read-only check
   exits 1 for unformatted code, formatting then checking exits 0, and `--no-script`
   bypasses a project's `fmt` script. Native `bun lint` starts at stable Bun
-  1.5.0, so do not infer lint availability from formatter support.
+  1.5.0, so do not infer lint availability from formatter support. Do not require
+  canary merely to replace a working lint gate.
 - Preserve compiler strictness and environments. Bun CLI checking need not install
   a separate TypeScript compiler; runtime declarations may need `@types/bun` and
   explicit `types`. Declaration emission and editor language services are separate.
@@ -75,12 +82,21 @@
   `bun fmt --no-script --check` for the initial read-only check and CI, and
   `bun fmt --no-script` to format after approval. Carry over Deno format options
   and exclusions into `[fmt]` in `bunfig.toml`; existing Prettier/oxfmt configs
-  are also supported. Deno ignore comments need translation to `prettier-ignore`.
+  are also supported. Translate `deno-fmt-ignore` to `prettier-ignore` for the
+  next node only. For `deno-fmt-ignore-file`, exclude the entire file (for example
+  in `.prettierignore`) and verify the real format command leaves it unchanged.
 - Match exclusions before writing: generated assets, verbatim licensed material,
   hidden settings, and historical documents may need protection. Matching common
   style options does not make different formatter algorithms identical.
 - Once approved, run the new formatter automatically, require an idempotent check,
   and replace the old gate. Hash protected files to prove they were untouched.
+- After creating a formatting-only commit, append its full hash and a descriptive
+  comment to `.git-blame-ignore-revs` in a subsequent commit; a commit cannot contain
+  its own hash. Preserve existing entries and refresh hashes after rebases or
+  squashes. Never list a commit containing runtime, configuration, or logic changes.
+  Document `git config blame.ignoreRevsFile .git-blame-ignore-revs` for local use.
+  If commits are out of scope, report the pending ignore-revs entry in the handoff
+  instead of inventing a hash or committing without authorization.
 - For native lint on stable Bun 1.5.0 or newer, use `bun lint --no-script`
   with the migrated source paths and exclusions. It is read-only unless a fix
   option is used. Point any retained lint script at `bun lint --no-script` to
